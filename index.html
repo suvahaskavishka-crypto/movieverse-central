@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MOVIEVERSE CENTRAL</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+        body {
+            background-color: #0f1015;
+            color: #ffffff;
+            min-height: 100vh;
+        }
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 5%;
+            background-color: #151821;
+            border-bottom: 1px solid #222738;
+        }
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 800;
+            letter-spacing: 1px;
+            color: #e50914;
+        }
+        .hero {
+            padding: 60px 5% 30px;
+            text-align: center;
+        }
+        .hero h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        .hero p {
+            color: #9ca3af;
+            font-size: 1.1rem;
+        }
+        .container {
+            padding: 20px 5% 60px;
+        }
+        .section-title {
+            font-size: 1.3rem;
+            margin-bottom: 20px;
+            font-weight: 600;
+            border-left: 4px solid #e50914;
+            padding-left: 10px;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 20px;
+        }
+        .card {
+            background-color: #1a1d29;
+            border-radius: 12px;
+            overflow: hidden;
+            transition: transform 0.2s ease;
+            border: 1px solid #2a2f45;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+        }
+        .card-thumbnail {
+            width: 100%;
+            height: 140px;
+            background-color: #2b3046;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #6b7280;
+            font-size: 0.9rem;
+        }
+        .card-content {
+            padding: 15px;
+        }
+        .card-title {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+        .card-tag {
+            font-size: 0.8rem;
+            color: #9ca3af;
+        }
+        footer {
+            text-align: center;
+            padding: 30px;
+            color: #6b7280;
+            font-size: 0.9rem;
+            border-top: 1px solid #222738;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo">MOVIEVERSE CENTRAL</div>
+    </header>
+
+    <section class="hero">
+        <h1>Stream Unlimited Entertainment</h1>
+        <p>Explore a vast collection of movies, trailers, and curated media content.</p>
+    </section>
+
+    <div class="container">
+        <h2 class="section-title">Trending Movies & Shows</h2>
+        <div class="grid">
+            <div class="card">
+                <div class="card-thumbnail">Trailer Preview</div>
+                <div class="card-content">
+                    <div class="card-title">Cybernetic Dawn</div>
+                    <div class="card-tag">Sci-Fi • Action</div>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-thumbnail">Trailer Preview</div>
+                <div class="card-content">
+                    <div class="card-title">Nexus Protocol</div>
+                    <div class="card-tag">Thriller • Mystery</div>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-thumbnail">Trailer Preview</div>
+                <div class="card-content">
+                    <div class="card-title">Shadow Realm</div>
+                    <div class="card-tag">Horror • Drama</div>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-thumbnail">Trailer Preview</div>
+                <div class="card-content">
+                    <div class="card-title">Speed Horizon</div>
+                    <div class="card-tag">Action • Racing</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        &copy; 2026 MOVIEVERSE CENTRAL. All rights reserved.
+    </footer>
+
+</body>
+</html>
