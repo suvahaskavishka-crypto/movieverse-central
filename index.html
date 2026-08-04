@@ -1,151 +1,249 @@
+<?php
+session_start();
+
+if (!isset($_SESSION['watchlist'])) {
+    $_SESSION['watchlist'] = [1, 2];
+}
+if (!isset($_SESSION['history'])) {
+    $_SESSION['history'] = [1];
+}
+
+$mediaDatabase = [
+    [
+        'id' => 1,
+        'title' => 'Cyberpunk: Neon Genesis',
+        'type' => 'movie',
+        'overview' => 'In a sprawling mega-city lit by perpetual neon, an elite hacker and a rogue cyborg uncover a digital conspiracy that threatens the core consciousness of humanity.',
+        'backdrop_path' => 'https://images.unsplash.com/photo-1578632767115-351597cf2477?q=80&w=1920&auto=format&fit=crop',
+        'poster_path' => 'https://images.unsplash.com/photo-1563089145-599997674d42?q=80&w=600&auto=format&fit=crop',
+        'vote_average' => 8.9,
+        'release_date' => '2026-03-15',
+        'runtime' => '2h 18m',
+        'genres' => ['Sci-Fi', 'Action', 'Cyberpunk'],
+        'director' => 'Kaelen Voss',
+        'videoUrl' => 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/TearsOfSteel.mp4',
+        'match' => '98% Match'
+    ],
+    [
+        'id' => 2,
+        'title' => 'Chronicles of the Astral Realm',
+        'type' => 'tv',
+        'overview' => 'When ancient stargates reopen across the galaxy, a rebellious crew of star-sailors must navigate political intrigue and eldritch horrors to protect the outer rim.',
+        'backdrop_path' => 'https://images.unsplash.com/photo-1451187580459-43490279c0fa?q=80&w=1920&auto=format&fit=crop',
+        'poster_path' => 'https://images.unsplash.com/photo-1534447677768-be436bb09401?q=80&w=600&auto=format&fit=crop',
+        'vote_average' => 9.2,
+        'release_date' => '2025-11-10',
+        'runtime' => '45m/ep',
+        'genres' => ['Fantasy', 'Adventure', 'Sci-Fi'],
+        'director' => 'Elena Rostova',
+        'videoUrl' => 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4',
+        'match' => '95% Match'
+    ],
+    [
+        'id' => 3,
+        'title' => 'Shadows of Elysium',
+        'type' => 'movie',
+        'overview' => 'High above a dying Earth, the utopian city of Elysium hides a dark secret beneath its gleaming platinum towers that only a disgraced investigator can unearth.',
+        'backdrop_path' => 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?q=80&w=1920&auto=format&fit=crop',
+        'poster_path' => 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=600&auto=format&fit=crop',
+        'vote_average' => 8.4,
+        'release_date' => '2026-01-22',
+        'runtime' => '1h 55m',
+        'genres' => ['Thriller', 'Mystery', 'Sci-Fi'],
+        'director' => 'Julian Sterling',
+        'videoUrl' => 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4',
+        'match' => '91% Match'
+    ],
+    [
+        'id' => 4,
+        'title' => 'Apex Predator: Evolution',
+        'type' => 'movie',
+        'overview' => 'Genetically engineered apex predators break out of an isolated oceanic research facility, forcing an elite marine rescue team into a desperate fight for survival.',
+        'backdrop_path' => 'https://images.unsplash.com/photo-1544551763-46a013bb70d5?q=80&w=1920&auto=format&fit=crop',
+        'poster_path' => 'https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7?q=80&w=600&auto=format&fit=crop',
+        'vote_average' => 7.8,
+        'release_date' => '2025-08-04',
+        'runtime' => '2h 05m',
+        'genres' => ['Action', 'Horror', 'Thriller'],
+        'director' => 'Dexter Morgan',
+        'videoUrl' => 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/Sintel.mp4',
+        'match' => '88% Match'
+    ]
+];
+
+if (isset($_GET['action']) && isset($_GET['id'])) {
+    $actionId = (int)$_GET['id'];
+    if ($_GET['action'] === 'toggle_watchlist') {
+        if (in_array($actionId, $_SESSION['watchlist'])) {
+            $_SESSION['watchlist'] = array_values(array_diff($_SESSION['watchlist'], [$actionId]));
+        } else {
+            $_SESSION['watchlist'][] = $actionId;
+        }
+    }
+    header("Location: " . strtok($_SERVER["REQUEST_URI"], '?') . (isset($_GET['page']) ? '?page=' . $_GET['page'] : ''));
+    exit;
+}
+
+$page = $_GET['page'] ?? 'home';
+$idParam = isset($_GET['id']) ? (int)$_GET['id'] : null;
+$searchQuery = trim($_GET['q'] ?? '');
+
+$currentMedia = null;
+if ($idParam) {
+    foreach ($mediaDatabase as $m) {
+        if ($m['id'] === $idParam) {
+            $currentMedia = $m;
+            break;
+        }
+    }
+}
+?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MOVIEVERSE CENTRAL</title>
+    <title>MOVIEVERSECENTRAL</title>
+    <script src="https://cdn.tailwindcss.com"></script>
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-        }
-        body {
-            background-color: #0f1015;
-            color: #ffffff;
-            min-height: 100vh;
-        }
-        header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 20px 5%;
-            background-color: #151821;
-            border-bottom: 1px solid #222738;
-        }
-        .logo {
-            font-size: 1.5rem;
-            font-weight: 800;
-            letter-spacing: 1px;
-            color: #e50914;
-        }
-        .hero {
-            padding: 60px 5% 30px;
-            text-align: center;
-        }
-        .hero h1 {
-            font-size: 2.5rem;
-            margin-bottom: 10px;
-        }
-        .hero p {
-            color: #9ca3af;
-            font-size: 1.1rem;
-        }
-        .container {
-            padding: 20px 5% 60px;
-        }
-        .section-title {
-            font-size: 1.3rem;
-            margin-bottom: 20px;
-            font-weight: 600;
-            border-left: 4px solid #e50914;
-            padding-left: 10px;
-        }
-        .grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-            gap: 20px;
-        }
-        .card {
-            background-color: #1a1d29;
-            border-radius: 12px;
-            overflow: hidden;
-            transition: transform 0.2s ease;
-            border: 1px solid #2a2f45;
-        }
-        .card:hover {
-            transform: translateY(-5px);
-        }
-        .card-thumbnail {
-            width: 100%;
-            height: 140px;
-            background-color: #2b3046;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: #6b7280;
-            font-size: 0.9rem;
-        }
-        .card-content {
-            padding: 15px;
-        }
-        .card-title {
-            font-size: 1rem;
-            font-weight: 600;
-            margin-bottom: 5px;
-        }
-        .card-tag {
-            font-size: 0.8rem;
-            color: #9ca3af;
-        }
-        footer {
-            text-align: center;
-            padding: 30px;
-            color: #6b7280;
-            font-size: 0.9rem;
-            border-top: 1px solid #222738;
-        }
+        body { background-color: #0A0A0C; color: #f8fafc; font-family: ui-sans-serif, system-ui, sans-serif; }
     </style>
 </head>
-<body>
+<body class="min-h-screen selection:bg-indigo-600 selection:text-white">
 
-    <header>
-        <div class="logo">MOVIEVERSE CENTRAL</div>
-    </header>
-
-    <section class="hero">
-        <h1>Stream Unlimited Entertainment</h1>
-        <p>Explore a vast collection of movies, trailers, and curated media content.</p>
-    </section>
-
-    <div class="container">
-        <h2 class="section-title">Trending Movies & Shows</h2>
-        <div class="grid">
-            <div class="card">
-                <div class="card-thumbnail">Trailer Preview</div>
-                <div class="card-content">
-                    <div class="card-title">Cybernetic Dawn</div>
-                    <div class="card-tag">Sci-Fi • Action</div>
-                </div>
-            </div>
-            <div class="card">
-                <div class="card-thumbnail">Trailer Preview</div>
-                <div class="card-content">
-                    <div class="card-title">Nexus Protocol</div>
-                    <div class="card-tag">Thriller • Mystery</div>
-                </div>
-            </div>
-            <div class="card">
-                <div class="card-thumbnail">Trailer Preview</div>
-                <div class="card-content">
-                    <div class="card-title">Shadow Realm</div>
-                    <div class="card-tag">Horror • Drama</div>
-                </div>
-            </div>
-            <div class="card">
-                <div class="card-thumbnail">Trailer Preview</div>
-                <div class="card-content">
-                    <div class="card-title">Speed Horizon</div>
-                    <div class="card-tag">Action • Racing</div>
-                </div>
-            </div>
+    <?php if ($page === 'watch' && $currentMedia): ?>
+        <div class="fixed inset-0 z-50 bg-black flex items-center justify-center">
+            <video src="<?php echo $currentMedia['videoUrl']; ?>" autoplay controls playsinline class="w-full h-full object-contain"></video>
+            <a href="?page=home" class="absolute top-6 left-6 px-4 py-2 bg-white/10 hover:bg-white/20 border border-white/20 rounded-xl text-white font-semibold text-sm backdrop-blur-md">
+                ← Back to Browse
+            </a>
         </div>
-    </div>
+    <?php else: ?>
 
-    <footer>
-        &copy; 2026 MOVIEVERSE CENTRAL. All rights reserved.
-    </footer>
+        <header class="fixed top-0 left-0 right-0 z-40 bg-[#0A0A0C]/80 backdrop-blur-xl border-b border-white/10">
+            <div class="max-w-7xl mx-auto px-4 h-20 flex items-center justify-between">
+                <div class="flex items-center space-x-8">
+                    <a href="?page=home" class="flex items-center space-x-3 group">
+                        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-600 to-pink-500 flex items-center justify-center shadow-lg shadow-indigo-500/30 text-white font-bold">
+                            ▶
+                        </div>
+                        <span class="text-xl font-black tracking-wider bg-gradient-to-r from-white via-indigo-200 to-pink-400 bg-clip-text text-transparent">
+                            MOVIEVERSE<span class="text-indigo-500">CENTRAL</span>
+                        </span>
+                    </a>
+                    <nav class="hidden md:flex items-center space-x-6 text-sm font-medium text-slate-300">
+                        <a href="?page=home" class="hover:text-white <?php echo $page==='home'?'text-indigo-400 font-semibold':''; ?>">Home</a>
+                        <a href="?page=movies" class="hover:text-white <?php echo $page==='movies'?'text-indigo-400 font-semibold':''; ?>">Movies</a>
+                        <a href="?page=tv" class="hover:text-white <?php echo $page==='tv'?'text-indigo-400 font-semibold':''; ?>">TV Shows</a>
+                        <a href="?page=watchlist" class="hover:text-white <?php echo $page==='watchlist'?'text-indigo-400 font-semibold':''; ?>">My List (<?php echo count($_SESSION['watchlist']); ?>)</a>
+                    </nav>
+                </div>
+
+                <form action="" method="GET" class="flex items-center bg-[#121218] border border-white/10 rounded-full px-3 py-1.5 w-48 sm:w-64">
+                    <input type="hidden" name="page" value="search">
+                    <input type="text" name="q" value="<?php echo htmlspecialchars($searchQuery); ?>" placeholder="Search..." class="bg-transparent border-none outline-none text-sm text-white px-2 w-full placeholder:text-slate-500">
+                    <button type="submit" class="text-slate-400 hover:text-white text-xs">🔍</button>
+                </form>
+            </div>
+        </header>
+
+        <main class="pt-20">
+            <?php if ($page === 'home' || $page === 'movies' || $page === 'tv' || $page === 'search'): ?>
+                
+                <?php 
+                $displayItems = $mediaDatabase;
+                if ($page === 'movies') $displayItems = array_filter($mediaDatabase, fn($m) => $m['type'] === 'movie');
+                if ($page === 'tv') $displayItems = array_filter($mediaDatabase, fn($m) => $m['type'] === 'tv');
+                if ($page === 'search' && !empty($searchQuery)) {
+                    $displayItems = array_filter($mediaDatabase, fn($m) => stripos($m['title'], $searchQuery) !== false);
+                }
+                $hero = $mediaDatabase[0];
+                ?>
+
+                <?php if ($page === 'home'): ?>
+                <div class="relative h-[85vh] w-full flex items-end">
+                    <div class="absolute inset-0">
+                        <img src="<?php echo $hero['backdrop_path']; ?>" alt="" class="w-full h-full object-cover">
+                        <div class="absolute inset-0 bg-gradient-to-t from-[#0A0A0C] via-[#0A0A0C]/50 to-transparent"></div>
+                    </div>
+                    <div class="relative max-w-7xl mx-auto px-4 pb-16 w-full space-y-4">
+                        <span class="px-2.5 py-1 bg-indigo-600 text-white rounded text-xs font-semibold"><?php echo $hero['match']; ?></span>
+                        <h1 class="text-4xl sm:text-6xl font-black text-white"><?php echo $hero['title']; ?></h1>
+                        <p class="text-slate-300 max-w-xl text-sm sm:text-base"><?php echo $hero['overview']; ?></p>
+                        <div class="flex space-x-4 pt-2">
+                            <a href="?page=watch&id=<?php echo $hero['id']; ?>" class="px-8 py-4 bg-gradient-to-r from-indigo-600 to-pink-500 text-white font-bold rounded-2xl shadow-xl shadow-indigo-500/30">
+                                ▶ Watch Now
+                            </a>
+                            <a href="?page=detail&id=<?php echo $hero['id']; ?>" class="px-6 py-4 bg-white/10 border border-white/20 backdrop-blur-xl text-white font-semibold rounded-2xl">
+                                More Info
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                <?php endif; ?>
+
+                <div class="max-w-7xl mx-auto px-4 py-12 space-y-8">
+                    <h2 class="text-2xl font-bold text-white"><?php echo $page === 'search' ? 'Search Results for "' . htmlspecialchars($searchQuery) . '"' : 'Trending Catalog'; ?></h2>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-6">
+                        <?php foreach ($displayItems as $item): ?>
+                            <div class="bg-[#121218] border border-white/10 rounded-2xl overflow-hidden group">
+                                <a href="?page=detail&id=<?php echo $item['id']; ?>">
+                                    <img src="<?php echo $item['poster_path']; ?>" alt="" class="aspect-[2/3] w-full object-cover group-hover:scale-105 transition-transform">
+                                </a>
+                                <div class="p-4 space-y-2">
+                                    <h4 class="font-bold text-white text-sm truncate"><?php echo $item['title']; ?></h4>
+                                    <div class="flex justify-between items-center text-xs text-slate-400">
+                                        <span>⭐ <?php echo $item['vote_average']; ?></span>
+                                        <a href="?action=toggle_watchlist&id=<?php echo $item['id']; ?>&page=<?php echo $page; ?>" class="text-indigo-400 hover:text-white">
+                                            <?php echo in_array($item['id'], $_SESSION['watchlist']) ? '✓ In List' : '+ Add'; ?>
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        <?php endforeach; ?>
+                    </div>
+                </div>
+
+            <?php elseif ($page === 'detail' && $currentMedia): ?>
+                <div class="max-w-4xl mx-auto px-4 py-16 space-y-8">
+                    <div class="relative h-80 rounded-3xl overflow-hidden border border-white/10">
+                        <img src="<?php echo $currentMedia['backdrop_path']; ?>" class="w-full h-full object-cover">
+                        <div class="absolute inset-0 bg-gradient-to-t from-[#0A0A0C] via-transparent to-transparent"></div>
+                        <div class="absolute bottom-6 left-6 right-6 flex justify-between items-end">
+                            <div>
+                                <h1 class="text-3xl font-black text-white"><?php echo $currentMedia['title']; ?></h1>
+                                <p class="text-xs text-slate-300 mt-1"><?php echo $currentMedia['runtime']; ?> • ⭐ <?php echo $currentMedia['vote_average']; ?></p>
+                            </div>
+                            <a href="?page=watch&id=<?php echo $currentMedia['id']; ?>" class="px-6 py-3 bg-indigo-600 text-white font-bold rounded-xl shadow-lg">Play Video</a>
+                        </div>
+                    </div>
+                    <div class="space-y-4">
+                        <h3 class="text-lg font-bold text-white">Overview</h3>
+                        <p class="text-slate-300 leading-relaxed"><?php echo $currentMedia['overview']; ?></p>
+                    </div>
+                    <a href="?page=home" class="inline-block text-indigo-400 text-sm">← Back to Dashboard</a>
+                </div>
+
+            <?php elseif ($page === 'watchlist'): ?>
+                <div class="max-w-7xl mx-auto px-4 py-12 space-y-6">
+                    <h1 class="text-3xl font-black text-white">My Watchlist</h1>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-6">
+                        <?php 
+                        $watchlistItems = array_filter($mediaDatabase, fn($m) => in_array($m['id'], $_SESSION['watchlist']));
+                        foreach ($watchlistItems as $item): 
+                        ?>
+                            <div class="bg-[#121218] border border-white/10 rounded-2xl overflow-hidden p-3 space-y-2">
+                                <img src="<?php echo $item['poster_path']; ?>" class="aspect-[2/3] w-full object-cover rounded-xl">
+                                <h4 class="font-bold text-white text-sm truncate"><?php echo $item['title']; ?></h4>
+                                <a href="?action=toggle_watchlist&id=<?php echo $item['id']; ?>&page=watchlist" class="text-pink-400 text-xs block">Remove from Watchlist</a>
+                            </div>
+                        <?php endforeach; ?>
+                    </div>
+                </div>
+            <?php endif; ?>
+        </main>
+
+    <?php endif; ?>
 
 </body>
-        </html>
+</html>
